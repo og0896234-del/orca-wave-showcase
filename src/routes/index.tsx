@@ -217,28 +217,28 @@ const waters = [
     line: "Empathy meets authority.",
     tags: ["Provider intros", "Explainers", "FAQ reels"],
     description:
-      "Doctors, surgeons, therapists, and clinics come to us with raw talking-head footage, CME presentations, and patient Q&A recordings. We transform them into polished long-form videos — complete with motion graphics, animated diagrams, and professional colour grading — plus short-form FAQ reels and educational explainers that build trust, grow patient audiences, and establish undeniable authority in highly regulated spaces.",
+      "We transform raw clinical and talking-head footage into polished explainers and patient reels that build trust and authority.",
   },
   {
     name: "Legal",
     line: "Clarity without jargon.",
     tags: ["Process explainers", "Thought leadership", "Q&A shorts"],
     description:
-      "Law firms and solo attorneys hand us raw interview recordings, deposition walk-throughs, and seminar footage. We cut it into crisp process explainers that demystify legal procedure, thought-leadership pieces that position partners as go-to authorities, and short Q&A reels designed for LinkedIn and YouTube — all without sacrificing the gravitas the legal world demands.",
+      "We cut complex legal insights and interview recordings into crisp process explainers and high-impact thought leadership.",
   },
   {
     name: "Finance",
     line: "Stability, visualised.",
     tags: ["Market updates", "Webinar cutdowns", "Literacy series"],
     description:
-      "Wealth advisors, fintech founders, and trading educators send us webinar recordings, screen-capture sessions, and on-camera commentary. We turn them into polished market-update videos with animated data overlays, tightly edited webinar cutdowns for gated lead magnets, and serialised financial-literacy content that converts viewers into long-term clients.",
+      "We turn webinars and market commentary into data-backed updates and educational cutdowns that convert viewers into clients.",
   },
   {
     name: "Real Estate",
     line: "Sell the lifestyle.",
     tags: ["Listing tours", "Neighbourhood guides", "Market reports"],
     description:
-      "Top-producing agents and luxury brokerages drop drone footage, walk-through videos, and neighbourhood b-roll into our shared folder. We craft cinematic listing tours with music, colour grading, and motion titles; neighbourhood lifestyle guides that sell the community as much as the property; and punchy market-report shorts that keep an agent's audience engaged between listings.",
+      "We craft cinematic listing tours, lifestyle guides, and punchy market shorts from your raw drone and walkthrough footage.",
   },
 ];
 
@@ -308,7 +308,7 @@ function WaterRow({
         }`}
       >
         <div className="min-h-0 overflow-hidden">
-          <p className="mt-4 max-w-3xl border-l-2 border-primary/40 pl-5 text-base leading-relaxed text-muted-foreground text-justify">
+          <p className="mt-4 max-w-3xl border-l-2 border-primary/40 pl-5 text-base leading-relaxed text-muted-foreground line-clamp-2">
             {w.description}
           </p>
         </div>
