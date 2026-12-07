@@ -1,8 +1,8 @@
 import { useRef, useEffect, useState } from "react";
 import { Play } from "lucide-react";
-import s1 from "@/assets/work/img_p7_4.png";
-import s2 from "@/assets/work/img_p7_5.png";
-import s3 from "@/assets/work/img_p7_6.png";
+import s1 from "@/assets/work/img_p7_4.webp";
+import s2 from "@/assets/work/img_p7_5.webp";
+import s3 from "@/assets/work/img_p7_6.webp";
 
 interface ShortItem {
   id: string;
@@ -119,55 +119,78 @@ export function ShortsArcCarousel() {
 
   useEffect(() => {
     let raf = 0;
+    let isVisible = false;
     const baseSpeed = 0.75; // px per frame automated scroll
 
+    const container = containerRef.current;
+    if (!container) return;
+
+    const cards = Array.from(container.querySelectorAll<HTMLElement>("[data-arc-card]"));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          isVisible = entry.isIntersecting;
+          if (isVisible) {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(tick);
+          }
+        });
+      },
+      { threshold: 0.05, rootMargin: "150px" }
+    );
+
+    observer.observe(container);
+
     const tick = () => {
+      if (!isVisible) return;
+
       // Continuous smooth animation: never stops on casual hover or scrolling
       // Only pauses during active manual dragging / scrubbing
       if (!isDraggingRef.current) {
         offsetRef.current = (offsetRef.current + baseSpeed) % totalLength;
       }
 
-      if (containerRef.current) {
-        const cards = containerRef.current.querySelectorAll<HTMLElement>("[data-arc-card]");
-        const currentOffset = offsetRef.current;
+      const currentOffset = offsetRef.current;
 
-        cards.forEach((card) => {
-          const i = Number(card.getAttribute("data-index"));
-          const nominalX = i * cardSpacing - currentOffset;
+      for (const card of cards) {
+        if (!card) continue;
+        const i = Number(card.getAttribute("data-index"));
+        const nominalX = i * cardSpacing - currentOffset;
 
-          // Euclidean modulo wrap into [-totalLength / 2, totalLength / 2]
-          let x = (((nominalX + totalLength / 2) % totalLength) + totalLength) % totalLength - totalLength / 2;
+        // Euclidean modulo wrap into [-totalLength / 2, totalLength / 2]
+        let x = (((nominalX + totalLength / 2) % totalLength) + totalLength) % totalLength - totalLength / 2;
 
-          // Normalized coordinate u (-1 to +1 across the visible arc)
-          const u = x / arcHalfWidth;
+        // Normalized coordinate u (-1 to +1 across the visible arc)
+        const u = x / arcHalfWidth;
 
-          // Mountain arc curve: apex at center (u = 0, y = 0), descending as u moves outward
-          const y = Math.min(arcDropHeight * 1.8, arcDropHeight * (u * u));
+        // Mountain arc curve: apex at center (u = 0, y = 0), descending as u moves outward
+        const y = Math.min(arcDropHeight * 1.8, arcDropHeight * (u * u));
 
-          // Tangent rotation: negative on left, 0 at center, positive on right
-          const rot = Math.max(-28, Math.min(28, u * maxRotationDeg));
+        // Tangent rotation: negative on left, 0 at center, positive on right
+        const rot = Math.max(-28, Math.min(28, u * maxRotationDeg));
 
-          // Depth scaling: slightly larger at peak, smaller at base
-          const scale = Math.max(0.85, 1.02 - 0.14 * (u * u));
+        // Depth scaling: slightly larger at peak, smaller at base
+        const scale = Math.max(0.85, 1.02 - 0.14 * (u * u));
 
-          // Seamless edge fade
-          const edgeFade = Math.max(0, Math.min(1, (1.35 - Math.abs(u)) / 0.35));
+        // Seamless edge fade
+        const edgeFade = Math.max(0, Math.min(1, (1.35 - Math.abs(u)) / 0.35));
 
-          // Z-index: peak card is on top
-          const zIndex = Math.round((1 - Math.min(1, Math.abs(u))) * 30) + 1;
+        // Z-index: peak card is on top
+        const zIndex = Math.round((1 - Math.min(1, Math.abs(u))) * 30) + 1;
 
-          card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0px) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-          card.style.opacity = edgeFade.toFixed(3);
-          card.style.zIndex = String(zIndex);
-        });
+        card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0px) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        card.style.opacity = edgeFade.toFixed(3);
+        card.style.zIndex = String(zIndex);
       }
 
       raf = requestAnimationFrame(tick);
     };
 
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
+    };
   }, [cardSpacing, totalLength, arcHalfWidth, arcDropHeight, maxRotationDeg]);
 
   // Drag interaction
@@ -233,7 +256,7 @@ export function ShortsArcCarousel() {
             }}
           >
             {/* 9:16 Vertical Short Reel Card */}
-            <div className="relative w-52 sm:w-60 md:w-64 aspect-[9/16] rounded-2xl md:rounded-3xl overflow-hidden border border-white/12 bg-[#0A1324] shadow-2xl transition-all duration-300 ease-out group-hover:border-primary/60 group-hover:shadow-[0_0_32px_rgba(0,194,255,0.35)] cursor-pointer">
+            <div className="relative w-52 sm:w-60 md:w-64 aspect-[9/16] rounded-2xl md:rounded-3xl overflow-hidden border border-white/20 bg-[#0A1E44] transition-colors duration-300 ease-out group-hover:border-[#A5CEE0] cursor-pointer">
               {/* Background Reel Thumbnail */}
               <img
                 src={item.src}
@@ -258,7 +281,7 @@ export function ShortsArcCarousel() {
 
               {/* Center Play Button with hover scale */}
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
-                <span className="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-full bg-primary/90 text-primary-foreground backdrop-blur-sm shadow-glow transition-transform duration-300 ease-out group-hover:scale-115">
+                <span className="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-full bg-[#10367D] text-white transition-transform duration-300 ease-out group-hover:scale-110">
                   <Play className="fill-current ml-0.5 h-5 w-5 md:h-6 md:w-6" />
                 </span>
               </div>

@@ -72,7 +72,7 @@ export function InteractiveFooterBrand() {
     y: "82%" as const,
     textAnchor: "middle" as const,
     dominantBaseline: "auto" as const,
-    fontFamily: "'Gilroy', 'Gilroy-Bold', 'Gilroy-Heavy', sans-serif",
+    fontFamily: "'Gilroy', 'Gilroy-Bold', 'Gilroy-Heavy', var(--font-display)",
     fontWeight: "800",
     fontSize: "275",
     letterSpacing: "18",
@@ -84,27 +84,13 @@ export function InteractiveFooterBrand() {
       onPointerMove={handlePointerMove}
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={() => setIsHovered(false)}
-      className="group relative my-6 select-none overflow-hidden cursor-crosshair rounded-3xl"
+      className="group relative my-6 select-none overflow-hidden cursor-crosshair rounded-2xl"
       style={{ touchAction: "none", height: "347px" }}
     >
-      {/* Ambient Halo */}
+      {/* Subtle ocean ambient lighting (no blown-out AI gradient blobs) */}
       <motion.div
-        className="pointer-events-none absolute inset-0 blur-3xl"
-        style={{ background: ambientHalo, opacity: isHovered ? 1 : 0, transition: "opacity 0.7s ease-out" }}
-        aria-hidden
-      />
-
-      {/* Electric Cyan Mid-Glow */}
-      <motion.div
-        className="pointer-events-none absolute inset-0 mix-blend-screen blur-xl"
-        style={{ background: electricMid, opacity: isHovered ? 0.9 : 0, transition: "opacity 0.5s ease-out" }}
-        aria-hidden
-      />
-
-      {/* White-Hot Core Spotlight */}
-      <motion.div
-        className="pointer-events-none absolute inset-0 mix-blend-screen blur-md"
-        style={{ background: whiteCore, opacity: isHovered ? 0.95 : 0, transition: "opacity 0.3s ease-out" }}
+        className="pointer-events-none absolute inset-0 opacity-40 transition-opacity duration-300"
+        style={{ background: whiteCore, opacity: isHovered ? 0.35 : 0 }}
         aria-hidden
       />
 
@@ -124,13 +110,13 @@ export function InteractiveFooterBrand() {
       >
         <text
           {...SVG_TEXT_PROPS}
-          fill="rgba(200,200,200,0.09)"
-          stroke="rgba(200,200,200,0.4)"
+          fill="rgba(255,255,255,0.08)"
+          stroke="rgba(255,255,255,0.35)"
           strokeWidth="1"
           textRendering="geometricPrecision"
           style={{ fontOpticalSizing: "auto" } as React.CSSProperties}
         >
-          ORCAVX
+          <tspan style={{ fontFamily: "var(--font-gilroy)" }}>ORCAVX</tspan>
         </text>
       </svg>
 
@@ -171,7 +157,7 @@ export function InteractiveFooterBrand() {
           strokeWidth="1"
           textRendering="geometricPrecision"
         >
-          ORCAVX
+          <tspan style={{ fontFamily: "var(--font-gilroy)" }}>ORCAVX</tspan>
         </text>
       </svg>
 

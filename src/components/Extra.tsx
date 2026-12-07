@@ -55,7 +55,7 @@ export function VideoEmbed({
   title: string;
 }) {
   return (
-    <div className="group relative aspect-video w-full overflow-hidden rounded-2xl md:rounded-[28px] border-2 md:border-[3px] border-white/95 bg-transparent shadow-[0_0_50px_rgba(255,255,255,0.07),0_25px_60px_rgba(0,0,0,0.6)] [isolation:isolate] transform-gpu transition-all duration-300">
+    <div className="group relative aspect-video w-full overflow-hidden rounded-2xl md:rounded-[28px] border-2 md:border-[3px] border-[#A5CEF0] bg-[#EAF4FC] shadow-[0_12px_40px_rgba(16,54,125,0.12)] [isolation:isolate] transform-gpu transition-all duration-300">
       <iframe
         className="h-full w-full border-0 scale-[1.015] md:scale-[1.02] transform-gpu origin-center"
         src={embedUrl}
@@ -103,29 +103,15 @@ const steps = [
 ];
 
 const faqs = [
+  ["How do I send footage?", "Via a shared Google Drive or Dropbox folder we set up on day one."],
+  ["Can I change plans?", "Yes — upgrade or downgrade any month."],
   [
-    "How fast will I receive my finished videos?",
-    "Standard turnaround is 24 to 48 hours for Shorts and 48 to 72 hours for long-form episodes. If you need priority rush delivery, 24-hour turnaround is included on the Megalodon tier.",
+    "What if I'm not happy with an edit?",
+    "Every plan includes revisions; we iterate until it's right.",
   ],
   [
-    "How do we hand off raw footage?",
-    "On day one, we create a private, high-speed shared Google Drive or Dropbox workspace. Simply upload your raw footage, audio tracks, and brief notes. We handle everything from there.",
-  ],
-  [
-    "What if I need revisions or adjustments?",
-    "Every plan includes dedicated review rounds. Leave time-stamped feedback directly on your preview link, and we turn around revisions within 24 hours until you're completely satisfied.",
-  ],
-  [
-    "Who owns the rights and final project files?",
-    "You maintain 100% intellectual property ownership of all exported videos, thumbnails, and assets. Full raw project files can also be provided on request on our Apex and Megalodon plans.",
-  ],
-  [
-    "Can I pause, upgrade, or cancel my subscription?",
-    "Yes. There are zero long-term lock-ins or contracts. You can upgrade, downgrade, or pause your membership anytime before your next billing cycle.",
-  ],
-  [
-    "Do you help with hooks, titles, and thumbnail ideas?",
-    "Absolutely. We don't just assemble footage; we engineer retention. We analyze your niche and suggest high-CTR title variations, viral 3-second hook angles, and thumbnail concepts with every delivery.",
+    "Do you write scripts or hooks?",
+    "We suggest hooks and titles with every delivery on Apex and Megalodon.",
   ],
 ];
 
@@ -138,12 +124,13 @@ export function PressPlay() {
           title="Now Playing"
           h={
             <>
-              Press <span className="text-gradient">play</span>.
+              Press <span className="text-[#38BDF8]">play</span>.
             </>
           }
         />
-        <p className="-mt-8 mb-12 max-w-xl text-base text-muted-foreground">
-          See the caliber of work we deliver every day. Fast-paced storytelling, crisp audio mixing, and high-impact visual hooks that keep viewers glued until the final second.
+        <p className="-mt-8 mb-12 max-w-xl text-base text-[#BAE6FD]">
+          A quick showreel so people see proof within the first scroll. Raw footage transformed into
+          scroll-stopping stories.
         </p>
         <div className="reveal">
           <VideoEmbed
@@ -167,23 +154,24 @@ export function ComparisonTable() {
           title="Compare plans"
           h={
             <>
-              Size up the <span className="text-gradient">pod</span>.
+              Size up the <span className="text-[#38BDF8]">pod</span>.
             </>
           }
         />
-        <p className="-mt-10 mb-10 max-w-xl text-base text-muted-foreground">
-          Full side-by-side comparison of deliverables, turnaround windows, and production perks across all tiers.
+        <p className="-mt-10 mb-10 max-w-xl text-base text-[#BAE6FD]">
+          Compare every tier feature-by-feature directly under the plans so nobody has to hunt for
+          details.
         </p>
-        <div className="reveal overflow-x-auto rounded-3xl border border-border">
+        <div className="overflow-x-auto rounded-2xl border border-white/20 bg-[#10367D] shadow-md">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
-              <tr className="border-b border-border bg-background/60">
-                <th className="p-5 font-normal text-muted-foreground">Feature</th>
+              <tr className="border-b border-white/15 bg-[#0D2E6B]">
+                <th className="p-5 font-semibold text-[#BAE6FD]">Feature</th>
                 {["Pod", "Apex", "Megalodon"].map((p, i) => (
                   <th
                     key={p}
                     className={`p-5 font-display text-xl ${
-                      i === 1 ? "bg-primary/10 text-primary" : ""
+                      i === 1 ? "bg-white/10 text-white font-bold" : "text-white"
                     }`}
                   >
                     {p}
@@ -195,14 +183,14 @@ export function ComparisonTable() {
               {rows.map(([f, ...v]) => (
                 <tr
                   key={f}
-                  className="border-b border-border transition-colors last:border-0 hover:bg-primary/5"
+                  className="border-b border-white/10 transition-colors last:border-0 hover:bg-white/[0.06]"
                 >
-                  <td className="p-5 text-muted-foreground">{f}</td>
+                  <td className="p-5 text-[#E0F2FE]">{f}</td>
                   {v.map((x, i) => (
                     <td
                       key={i}
-                      className={`p-5 ${i === 1 ? "bg-primary/10" : ""} ${
-                        x === "✓" ? "text-accent" : ""
+                      className={`p-5 ${i === 1 ? "bg-white/10" : ""} ${
+                        x === "✓" ? "text-[#38BDF8] font-bold" : "text-white/90"
                       }`}
                     >
                       {x}
@@ -232,14 +220,13 @@ export function FaqSection() {
         }
       />
       <p className="-mt-10 mb-10 text-center text-base text-muted-foreground">
-        Clear answers to common questions about workflows, revisions, turnaround times, and file ownership.
+        Answers to the last doubts right after pricing, where decisions are made.
       </p>
       <div className="divide-y divide-border border-y border-border">
         {faqs.map(([q, a], i) => (
           <div
             key={q}
             className="reveal group"
-            onMouseEnter={() => setOpen(i)}
           >
             <button
               onClick={() => setOpen(open === i ? null : i)}
@@ -340,18 +327,18 @@ function CustomSelect({
     <SelectPrimitive.Root value={value} onValueChange={onValueChange}>
       <SelectPrimitive.Trigger
         id={id}
-        className={`group flex h-[48px] w-full items-center justify-between rounded-xl border bg-black/40 px-4 py-3.5 text-sm text-foreground outline-none transition-all duration-300 hover:border-sky-400/50 hover:bg-black/50 focus:border-sky-400 focus:bg-black/60 focus:ring-2 focus:ring-sky-400/20 data-[state=open]:border-sky-400 data-[state=open]:ring-2 data-[state=open]:ring-sky-400/20 cursor-pointer text-left ${
+        className={`group flex h-[48px] w-full items-center justify-between rounded-xl border bg-[#0B224D] px-4 py-3.5 text-sm text-white outline-none transition-colors duration-200 hover:border-[#A5CEE0] focus:border-[#A5CEE0] data-[state=open]:border-[#A5CEE0] cursor-pointer text-left ${
           highlight
-            ? "border-sky-400 ring-2 ring-sky-400/40 shadow-[0_0_24px_rgba(56,189,248,0.35)]"
-            : "border-white/10"
+            ? "border-[#A5CEE0] ring-2 ring-[#A5CEE0]/40"
+            : "border-white/20"
         }`}
         aria-label={placeholder}
       >
-        <span className="truncate pr-2 font-normal text-foreground">
+        <span className="truncate pr-2 font-normal text-white">
           {selectedLabel}
         </span>
         <SelectPrimitive.Icon asChild>
-          <ChevronDown className="h-4 w-4 shrink-0 text-sky-400 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-[#38BDF8] transition-transform duration-200 group-data-[state=open]:rotate-180" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
 
@@ -359,7 +346,7 @@ function CustomSelect({
         <SelectPrimitive.Content
           position="popper"
           sideOffset={6}
-          className="relative z-[9999] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-y-auto overflow-x-hidden rounded-2xl border-2 border-sky-300 bg-white p-1.5 text-blue-950 shadow-[0_16px_36px_rgba(56,189,248,0.22),0_4px_16px_rgba(0,0,0,0.06)] animate-in fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 origin-[var(--radix-select-content-transform-origin)]"
+          className="relative z-[9999] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-y-auto overflow-x-hidden rounded-2xl border border-white/20 bg-[#0B224D] p-1.5 text-white shadow-lg animate-in fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 origin-[var(--radix-select-content-transform-origin)]"
         >
           <SelectPrimitive.Viewport className="p-1 space-y-0.5">
             {options.map((option) => {
@@ -370,12 +357,12 @@ function CustomSelect({
                   value={option.value}
                   className={`relative flex w-full cursor-pointer select-none items-center rounded-xl py-2.5 pl-3.5 pr-8 text-sm outline-none transition-all duration-150 ${
                     isSelected
-                      ? "bg-blue-50 text-blue-600 font-semibold"
-                      : "text-blue-950 font-medium hover:bg-sky-50 hover:text-blue-600 focus:bg-sky-50 focus:text-blue-600"
+                      ? "bg-[#10367D] text-[#38BDF8] font-semibold"
+                      : "text-white/90 font-medium hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white"
                   }`}
                 >
                   <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-                  <SelectPrimitive.ItemIndicator className="absolute right-2.5 flex h-4 w-4 items-center justify-center text-blue-600">
+                  <SelectPrimitive.ItemIndicator className="absolute right-2.5 flex h-4 w-4 items-center justify-center text-[#38BDF8]">
                     <Check className="h-4 w-4 stroke-[2.5]" />
                   </SelectPrimitive.ItemIndicator>
                 </SelectPrimitive.Item>
@@ -526,7 +513,7 @@ export function BriefSection() {
   };
 
   const inputStyle =
-    "w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-all duration-300 focus:border-primary focus:bg-black/60 focus:ring-1 focus:ring-primary/40";
+    "w-full rounded-md border border-white/20 bg-[#0B224D] px-4 py-3 text-sm text-white placeholder:text-[#BAE6FD]/60 outline-none transition-colors duration-200 focus:border-[#38BDF8] focus:ring-1 focus:ring-[#38BDF8]";
 
   return (
     <section id="brief" className="relative bg-deep pt-10 pb-16 md:pt-14 md:pb-20 overflow-hidden scroll-mt-20">
@@ -535,12 +522,11 @@ export function BriefSection() {
           {/* Left Column: Heading & Direct Contacts */}
           <div className="reveal flex flex-col justify-between lg:col-span-5">
             <div>
-              <p className="mb-2 text-xs uppercase tracking-widest text-primary font-semibold">Start Your Project</p>
-              <h2 className="font-display text-4xl font-bold leading-tight tracking-tight text-foreground md:text-5xl lg:text-6xl">
-                Ready to upgrade your <span className="text-gradient">video presence</span>?
+              <h2 className="font-display text-4xl font-bold leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">
+                Discuss Your Video <span className="text-[#38BDF8]">Post-Production</span> Needs
               </h2>
-              <p className="mt-6 text-base leading-relaxed text-muted-foreground max-w-md">
-                Tell us about your channel, business, or upcoming video project. We'll analyze your style and get back to you within 12 hours with a tailored plan.
+              <p className="mt-6 text-base leading-relaxed text-[#BAE6FD] max-w-md">
+                Looking for reliable video post-production tailored to your workflow? Reach out directly.
               </p>
             </div>
 
@@ -551,15 +537,15 @@ export function BriefSection() {
                 href="mailto:hey@orcavx.com"
                 className="group inline-flex items-center gap-4 transition-opacity hover:opacity-85"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#10367D] text-[#38BDF8] border border-white/15">
                   <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect width="20" height="16" x="2" y="4" rx="2" />
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                   </svg>
                 </div>
                 <div>
-                  <span className="block text-xs font-mono uppercase tracking-wider text-muted-foreground">E-mail</span>
-                  <span className="text-base font-semibold text-foreground group-hover:underline">
+                  <span className="block text-xs font-mono uppercase tracking-wider text-[#94BBD6]">Email</span>
+                  <span className="text-base font-semibold text-white group-hover:underline">
                     hey@orcavx.com
                   </span>
                 </div>
@@ -570,31 +556,31 @@ export function BriefSection() {
                 href="tel:+917381313929"
                 className="group flex items-center gap-4 transition-opacity hover:opacity-85"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#10367D] text-[#38BDF8] border border-white/15">
                   <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                   </svg>
                 </div>
                 <div>
-                  <span className="block text-xs font-mono uppercase tracking-wider text-muted-foreground">Phone number</span>
-                  <span className="text-base font-semibold text-foreground group-hover:underline">
+                  <span className="block text-xs font-mono uppercase tracking-wider text-[#94BBD6]">Phone</span>
+                  <span className="text-base font-semibold text-white group-hover:underline">
                     +91 73813 13929
                   </span>
                 </div>
               </a>
 
               {/* Trust & Conversion Guarantees */}
-              <div className="pt-4 border-t border-white/10 space-y-2.5 text-xs text-muted-foreground">
+              <div className="pt-4 border-t border-white/15 space-y-2.5 text-xs text-[#BAE6FD]">
                 <div className="flex items-center gap-2">
-                  <span className="text-primary font-bold">✓</span>
-                  <span>Free 20-min creative consult & footage review</span>
+                  <span className="text-[#38BDF8] font-bold">✓</span>
+                  <span>Free 20 minute creative consult and footage review</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-primary font-bold">✓</span>
+                  <span className="text-[#38BDF8] font-bold">✓</span>
                   <span>Strict NDA honored for all client footage</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-primary font-bold">✓</span>
+                  <span className="text-[#38BDF8] font-bold">✓</span>
                   <span>Average response time under 2 hours</span>
                 </div>
               </div>
@@ -603,12 +589,12 @@ export function BriefSection() {
 
           {/* Right Column: Contact Form Card */}
           <div className="reveal lg:col-span-7">
-            <div className="relative rounded-3xl border border-white/10 bg-card/60 p-6 md:p-8 lg:p-10 shadow-2xl backdrop-blur-xl">
+            <div className="relative rounded-2xl border border-white/20 bg-[#10367D] p-6 md:p-8 lg:p-10 shadow-md">
               <form onSubmit={submit} className="space-y-5">
                 {/* Row 1: Name & Email */}
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="form-name" className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    <label htmlFor="form-name" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#BAE6FD]">
                       Name
                     </label>
                     <input
@@ -623,7 +609,7 @@ export function BriefSection() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="form-email" className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    <label htmlFor="form-email" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#BAE6FD]">
                       Email
                     </label>
                     <input
@@ -643,7 +629,7 @@ export function BriefSection() {
                 {/* Row 2: Services & Video Style */}
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="form-services" className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    <label htmlFor="form-services" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#BAE6FD]">
                       Services
                     </label>
                     <CustomSelect
@@ -654,7 +640,7 @@ export function BriefSection() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="form-video-style" className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    <label htmlFor="form-video-style" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#BAE6FD]">
                       Video Style
                     </label>
                     <CustomSelect
@@ -669,7 +655,7 @@ export function BriefSection() {
                 {/* Row 3: Industry & Package Selection */}
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="form-industry" className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    <label htmlFor="form-industry" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#BAE6FD]">
                       Industry
                     </label>
                     <CustomSelect
@@ -680,7 +666,7 @@ export function BriefSection() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="form-package" className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    <label htmlFor="form-package" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#BAE6FD]">
                       Package Selection
                     </label>
                     <CustomSelect
@@ -695,7 +681,7 @@ export function BriefSection() {
 
                 {/* Row 4: Message / Project Details */}
                 <div>
-                  <label htmlFor="form-message" className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <label htmlFor="form-message" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#BAE6FD]">
                     Message / Project Details
                   </label>
                   <textarea
@@ -711,14 +697,14 @@ export function BriefSection() {
                   />
                 </div>
 
-                {/* Row 5: Action Button as shown in the reference image */}
+                {/* Row 5: Action Button */}
                 <div className="pt-2">
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="group inline-flex items-center gap-3.5 rounded-[5px] bg-foreground px-6 py-3.5 font-display text-sm font-semibold text-background shadow-xl transition-all duration-300 hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_30px_rgba(0,127,255,0.45)] active:scale-95 disabled:opacity-80"
+                    className="group inline-flex h-12 min-h-[44px] items-center gap-3 rounded-md bg-[#EBEBEB] px-6 text-sm font-semibold text-[#10367D] shadow-sm transition-all duration-200 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] active:scale-98 disabled:opacity-80"
                   >
-                    <span className="flex h-7 w-7 items-center justify-center rounded-[5px] bg-background text-foreground transition-all duration-300 group-hover:bg-primary-foreground group-hover:text-primary group-hover:translate-x-0.5">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-sm bg-[#10367D] text-white transition-transform duration-200 group-hover:translate-x-0.5">
                       {isSubmitting ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
@@ -736,7 +722,7 @@ export function BriefSection() {
                         </svg>
                       )}
                     </span>
-                    <span>{isSubmitting ? "Submitting brief…" : "Submit Project Brief"}</span>
+                    <span>{isSubmitting ? "Submitting brief..." : "Send project brief"}</span>
                   </button>
                 </div>
               </form>
@@ -757,12 +743,12 @@ export function BriefSection() {
             transition={{ duration: 0.25, ease: "easeOut" }}
             className="fixed bottom-7 left-1/2 z-[9999] -translate-x-1/2 pointer-events-none"
           >
-            <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-neutral-950/95 px-5 py-2.5 shadow-[0_10px_35px_rgba(0,0,0,0.7)] backdrop-blur-md">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
-                <Check className="h-3 w-3 stroke-[2.5]" />
+            <div className="flex items-center gap-3 rounded-xl border border-white/20 bg-[#071F42] px-6 py-3.5 shadow-xl">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+                <Check className="h-3.5 w-3.5 stroke-[2.5]" />
               </span>
               <span className="text-sm font-medium text-white tracking-wide">
-                Sent successfully
+                Brief received. We will review your project and get back to you within 24 hours.
               </span>
             </div>
           </motion.aside>

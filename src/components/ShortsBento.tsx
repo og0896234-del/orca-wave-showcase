@@ -1,7 +1,7 @@
 import { Play } from "lucide-react";
-import s1 from "@/assets/work/img_p7_4.png";
-import s2 from "@/assets/work/img_p7_5.png";
-import s3 from "@/assets/work/img_p7_6.png";
+import s1 from "@/assets/work/img_p7_4.webp";
+import s2 from "@/assets/work/img_p7_5.webp";
+import s3 from "@/assets/work/img_p7_6.webp";
 
 interface ShortItem {
   id: string;
@@ -58,7 +58,7 @@ export function ShortsBento() {
         return (
           <div
             key={item.id}
-            className={`group relative overflow-hidden rounded-2xl md:rounded-3xl border border-white/10 bg-[#0A1324] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-[0_0_25px_rgba(0,194,255,0.25)] cursor-pointer h-[280px] sm:h-[340px] md:h-[380px] lg:h-full ${
+            className={`group relative overflow-hidden rounded-2xl md:rounded-3xl border border-[#A5CEF0] bg-[#EAF4FC] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#10367D]/50 hover:shadow-[0_0_25px_rgba(16,54,125,0.2)] cursor-pointer h-[280px] sm:h-[340px] md:h-[380px] lg:h-full ${
               isFeatured
                 ? "col-span-2 lg:col-span-2"
                 : "col-span-1 lg:col-span-1"

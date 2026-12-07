@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Star, ChevronLeft, ChevronRight, Sparkles, Quote } from "lucide-react";
+import { Star, Quote } from "lucide-react";
 
 interface Testimonial {
   id: number;
@@ -75,6 +75,14 @@ const TESTIMONIALS: Testimonial[] = [
   },
 ];
 
+// 4 identical sets for seamless continuous looping
+const ALL_TESTIMONIALS = [
+  ...TESTIMONIALS,
+  ...TESTIMONIALS,
+  ...TESTIMONIALS,
+  ...TESTIMONIALS,
+];
+
 // Right-pointing arrow dot coordinates (centered in 44x44 frame, evenly spaced at 3.1px pitch)
 const ARROW_DOTS_RIGHT = [
   // Top wing
@@ -138,215 +146,247 @@ function DottedArrow({ direction }: { direction: "left" | "right" }) {
 
 export function TestimonialsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+
   const trackRef = useRef<HTMLDivElement>(null);
-  const isPointerDownRef = useRef(false);
+  const xRef = useRef(0);
+  const targetXRef = useRef(0);
+  const isAnimatingButtonRef = useRef(false);
+  const isDraggingRef = useRef(false);
   const startXRef = useRef(0);
-  const scrollLeftStartRef = useRef(0);
+  const initialXRef = useRef(0);
+  const activeIndexRef = useRef(0);
 
-  // Scroll to a specific testimonial index smoothly
-  const scrollToTestimonial = useCallback((index: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const cards = track.querySelectorAll<HTMLElement>("[data-testimonial-card]");
-    if (!cards[index]) return;
+  // Slow continuous right-to-left scroll (32px/sec = ~11s per card)
+  const SPEED_PX_PER_SEC = 32;
 
-    const card = cards[index];
-    const targetScrollLeft = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
-
-    track.scrollTo({
-      left: Math.max(0, targetScrollLeft),
-      behavior: "smooth",
-    });
-    setActiveIndex(index);
-  }, []);
-
-  // Update active index based on current scroll position
-  const handleScroll = useCallback(() => {
+  useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
 
-    const cards = track.querySelectorAll<HTMLElement>("[data-testimonial-card]");
-    if (cards.length === 0) return;
+    let rafId: number;
+    let isVisible = false;
+    let lastTime = performance.now();
 
-    const trackCenter = track.scrollLeft + track.clientWidth / 2;
-    let closestIndex = 0;
-    let minDistance = Infinity;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          isVisible = entry.isIntersecting;
+          if (isVisible) {
+            lastTime = performance.now();
+            cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(step);
+          }
+        });
+      },
+      { threshold: 0.05, rootMargin: "150px" }
+    );
 
-    cards.forEach((card, idx) => {
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-      const distance = Math.abs(cardCenter - trackCenter);
-      if (distance < minDistance) {
-        minDistance = distance;
-        closestIndex = idx;
+    observer.observe(track);
+
+    const step = (now: number) => {
+      if (!isVisible) return;
+
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      // 4 identical sets of TESTIMONIALS
+      const singleSetWidth = track.scrollWidth / 4;
+      const cardStride = singleSetWidth > 0 ? singleSetWidth / TESTIMONIALS.length : 354;
+
+      if (isAnimatingButtonRef.current) {
+        const diff = targetXRef.current - xRef.current;
+        xRef.current += diff * 0.12;
+        if (Math.abs(diff) < 0.5) {
+          xRef.current = targetXRef.current;
+          isAnimatingButtonRef.current = false;
+        }
+      } else if (!isHovered && !isDraggingRef.current) {
+        // Continuous right-to-left glide: increasing x moves cards leftward
+        xRef.current += SPEED_PX_PER_SEC * dt;
+        targetXRef.current = xRef.current;
       }
-    });
 
-    setActiveIndex(closestIndex);
+      // Seamless wrap-around
+      if (singleSetWidth > 0) {
+        while (xRef.current >= singleSetWidth) {
+          xRef.current -= singleSetWidth;
+          targetXRef.current -= singleSetWidth;
+        }
+        while (xRef.current < 0) {
+          xRef.current += singleSetWidth;
+          targetXRef.current += singleSetWidth;
+        }
+
+        const rawIdx = Math.round(xRef.current / cardStride);
+        const activeIdx = ((rawIdx % TESTIMONIALS.length) + TESTIMONIALS.length) % TESTIMONIALS.length;
+        if (activeIdx !== activeIndexRef.current) {
+          activeIndexRef.current = activeIdx;
+          setActiveIndex(activeIdx);
+        }
+      }
+
+      track.style.transform = `translate3d(-${xRef.current}px, 0, 0)`;
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(rafId);
+    };
+  }, [isHovered]);
+
+  // Next and previous controls (preserves manual navigation)
+  const handleNext = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const singleSetWidth = track.scrollWidth / 4;
+    const cardStride = singleSetWidth > 0 ? singleSetWidth / TESTIMONIALS.length : 354;
+    targetXRef.current = xRef.current + cardStride;
+    isAnimatingButtonRef.current = true;
   }, []);
 
-  // Next and previous controls
-  const handleNext = () => {
-    const nextIdx = (activeIndex + 1) % TESTIMONIALS.length;
-    scrollToTestimonial(nextIdx);
-  };
-
-  const handlePrev = () => {
-    const prevIdx = (activeIndex - 1 + TESTIMONIALS.length) % TESTIMONIALS.length;
-    scrollToTestimonial(prevIdx);
-  };
-
-  // Auto-advance every 3.5 seconds when not hovered/dragged
-  useEffect(() => {
-    if (isPaused) return;
-
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => {
-        const nextIdx = (prev + 1) % TESTIMONIALS.length;
-        scrollToTestimonial(nextIdx);
-        return nextIdx;
-      });
-    }, 3500);
-
-    return () => clearInterval(timer);
-  }, [isPaused, scrollToTestimonial]);
-
-  // Sync scroll listener
-  useEffect(() => {
+  const handlePrev = useCallback(() => {
     const track = trackRef.current;
     if (!track) return;
+    const singleSetWidth = track.scrollWidth / 4;
+    const cardStride = singleSetWidth > 0 ? singleSetWidth / TESTIMONIALS.length : 354;
+    targetXRef.current = xRef.current - cardStride;
+    isAnimatingButtonRef.current = true;
+  }, []);
 
-    track.addEventListener("scroll", handleScroll, { passive: true });
-    return () => track.removeEventListener("scroll", handleScroll);
-  }, [handleScroll]);
+  const jumpTo = useCallback((index: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const singleSetWidth = track.scrollWidth / 4;
+    const cardStride = singleSetWidth > 0 ? singleSetWidth / TESTIMONIALS.length : 354;
+    const currentIndex = ((Math.round(xRef.current / cardStride) % TESTIMONIALS.length) + TESTIMONIALS.length) % TESTIMONIALS.length;
+    let diff = index - currentIndex;
+    if (diff > TESTIMONIALS.length / 2) diff -= TESTIMONIALS.length;
+    if (diff < -TESTIMONIALS.length / 2) diff += TESTIMONIALS.length;
+    targetXRef.current = xRef.current + diff * cardStride;
+    isAnimatingButtonRef.current = true;
+  }, []);
 
-  // Mouse drag support for smooth manual scrolling
+  // Pointer drag support (works on desktop mouse & mobile touch)
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
-    const track = trackRef.current;
-    if (!track) return;
-
-    isPointerDownRef.current = true;
-    startXRef.current = e.pageX;
-    scrollLeftStartRef.current = track.scrollLeft;
+    isDraggingRef.current = true;
+    startXRef.current = e.clientX;
+    initialXRef.current = xRef.current;
+    isAnimatingButtonRef.current = false;
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {}
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isPointerDownRef.current) return;
-    const track = trackRef.current;
-    if (!track) return;
-
-    const dx = e.pageX - startXRef.current;
-    track.scrollLeft = scrollLeftStartRef.current - dx;
+    if (!isDraggingRef.current) return;
+    const diff = e.clientX - startXRef.current;
+    xRef.current = initialXRef.current - diff;
+    targetXRef.current = xRef.current;
   };
 
-  const handlePointerUp = () => {
-    isPointerDownRef.current = false;
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    try {
+      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {}
   };
 
   return (
     <section
       id="testimonials"
       className="relative overflow-hidden py-10 sm:py-12 md:py-14 flex flex-col justify-center"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
     >
       <div className="relative mx-auto max-w-7xl px-6 w-full">
         {/* Section Header */}
         <div className="text-center mb-6 sm:mb-8">
-          <p className="mb-2 text-xs uppercase tracking-widest text-primary font-semibold">Client Results & Proof</p>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
-            Trusted by <span className="text-stroke-gilroy">100+</span> Creators & Brands
+            Trusted by <span className="text-stroke-gilroy font-gilroy">100+</span> World-Class Creators
           </h2>
 
-          <p className="mx-auto mt-2 sm:mt-2.5 max-w-xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            From surging YouTube retention to viral TikTok hooks, here's what creators and founders experience with OrcaVX.
+          <p className="mx-auto mt-2 sm:mt-2.5 max-w-xl text-xs sm:text-sm text-[#BAE6FD] leading-relaxed">
+            See how OrcaVX transforms raw footage into high-retention stories, viral shorts, and flawless Hollywood-grade color.
           </p>
         </div>
 
-        {/* Carousel Viewport */}
-        <div className="relative w-full">
-          {/* Subtle edge fade vignettes */}
-          <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-r from-background via-background/40 to-transparent z-10 hidden sm:block" />
-          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-l from-background via-background/40 to-transparent z-10 hidden sm:block" />
-
-          {/* Testimonial Cards Track */}
+        {/* Carousel Viewport (Hover stops scroll, slow auto right-to-left) */}
+        <div
+          className="relative w-full max-w-6xl mx-auto overflow-hidden px-2 sm:px-4 cursor-grab active:cursor-grabbing select-none"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          style={{ touchAction: "pan-y" }}
+        >
+          {/* Smooth Continuous Moving Track */}
           <div
             ref={trackRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerLeave={handlePointerUp}
-            className="flex gap-5 sm:gap-6 overflow-x-auto py-3 px-2 sm:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory cursor-grab active:cursor-grabbing"
-            style={{ touchAction: "pan-y" }}
+            className="flex items-center gap-5 sm:gap-6 py-4 will-change-transform"
+            style={{ width: "max-content" }}
           >
-            {TESTIMONIALS.map((item, index) => {
-              const isActive = index === activeIndex;
+            {ALL_TESTIMONIALS.map((item, index) => (
+              <div
+                key={`${item.id}-${index}`}
+                className="w-[280px] sm:w-[310px] md:w-[330px] shrink-0"
+              >
+                {/* Outer Frame */}
+                <div className="p-2 rounded-[20px] bg-[#EAF3FB]/90 backdrop-blur-md border border-[#A5CEF0] shadow-[0_15px_35px_rgba(16,54,125,0.1)] transition-all duration-300 hover:border-[#10367D]/60">
+                  {/* Inner Card (Square with very small corner radius, sunlit water light surface) */}
+                  <div className="relative aspect-square w-full rounded-xl bg-[#F5FAFF] text-[#081D42] p-5 sm:p-5.5 flex flex-col justify-between shadow-xs border border-[#CDE3F7] overflow-hidden">
+                    {/* Subtle quote watermark accent */}
+                    <Quote className="pointer-events-none absolute right-3 top-3 h-12 w-12 text-[#10367D]/[0.05]" />
 
-              return (
-                <div
-                  key={item.id}
-                  data-testimonial-card
-                  className={`shrink-0 snap-center select-none transition-all duration-500 w-[270px] sm:w-[300px] md:w-[330px] ${
-                    isActive
-                      ? "scale-100 opacity-100 z-10"
-                      : "scale-[0.96] opacity-80 hover:opacity-100"
-                  }`}
-                >
-                  {/* Outer Frame */}
-                  <div className="p-2 rounded-[20px] bg-white/[0.06] border border-white/10 shadow-[0_15px_35px_rgba(0,0,0,0.35)] transition-all duration-300 hover:border-[#00C2FF]/40">
-                    {/* Inner Card (Square with very small corner radius, dull white / platinum) */}
-                    <div className="relative aspect-square w-full rounded-xl bg-[#ECEFF3] text-[#0A101D] p-5 sm:p-5.5 flex flex-col justify-between shadow-sm border border-black/5 overflow-hidden">
-                      {/* Subtle quote watermark accent */}
-                      <Quote className="pointer-events-none absolute right-3 top-3 h-12 w-12 text-black/[0.04]" />
-
-                      {/* Top: 5 Stars + Metric / Score */}
-                      <div>
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="flex items-center gap-1 text-amber-500">
-                            {[...Array(5)].map((_, i) => (
-                              <Star key={i} className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-                            ))}
-                            <span className="ml-1 text-[11px] font-bold text-slate-700">
-                              {item.rating.toFixed(1)}
-                            </span>
-                          </div>
-
-                          {item.metric && (
-                            <span className="rounded-md bg-slate-900/[0.06] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-800">
-                              {item.metric}
-                            </span>
-                          )}
+                    {/* Top: 5 Stars + Metric / Score */}
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-1 text-amber-500">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                          ))}
+                          <span className="ml-1 text-[11px] font-bold text-slate-700">
+                            {item.rating.toFixed(1)}
+                          </span>
                         </div>
 
-                        {/* Middle: Review Quote praising OrcaVX */}
-                        <p className="text-[12.5px] sm:text-[13px] leading-relaxed text-[#1E293B] font-medium line-clamp-4">
-                          "{item.quote}"
-                        </p>
+                        {item.metric && (
+                          <span className="rounded-md bg-[#10367D]/[0.08] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#10367D]">
+                            {item.metric}
+                          </span>
+                        )}
                       </div>
 
-                      {/* Bottom: Author info (Avatar, Name, Role) - No line / separator */}
-                      <div className="mt-2.5 flex items-center gap-2.5 pt-1">
-                        <img
-                          src={item.avatar}
-                          alt={item.name}
-                          loading="lazy"
-                          className="h-9 w-9 rounded-full object-cover border border-slate-300 shadow-xs shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <h4 className="text-xs sm:text-[13px] font-bold text-[#0F172A] truncate">
-                            {item.name}
-                          </h4>
-                          <p className="text-[11px] text-[#64748B] truncate">
-                            {item.role} · <span className="text-[#007FFF] font-semibold">{item.channelOrCompany}</span>
-                          </p>
-                        </div>
+                      {/* Middle: Review Quote praising OrcaVX */}
+                      <p className="text-[12.5px] sm:text-[13px] leading-relaxed text-[#081D42] font-medium line-clamp-4">
+                        "{item.quote}"
+                      </p>
+                    </div>
+
+                    {/* Bottom: Author info (Avatar, Name, Role) - No line / separator */}
+                    <div className="mt-2.5 flex items-center gap-2.5 pt-1">
+                      <img
+                        src={item.avatar}
+                        alt={item.name}
+                        loading="lazy"
+                        className="h-9 w-9 rounded-full object-cover border border-[#A5CEF0] shadow-xs shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-display text-xs sm:text-[13px] font-bold text-[#081D42] truncate">
+                          {item.name}
+                        </h4>
+                        <p className="text-[11px] text-[#244B7A] truncate">
+                          {item.role} · <span className="text-[#10367D] font-semibold">{item.channelOrCompany}</span>
+                        </p>
                       </div>
                     </div>
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </div>
 
@@ -364,7 +404,7 @@ export function TestimonialsSection() {
                 <button
                   key={i}
                   type="button"
-                  onClick={() => scrollToTestimonial(i)}
+                  onClick={() => jumpTo(i)}
                   aria-label={`Go to testimonial ${i + 1}`}
                   className="relative p-0 border-none bg-transparent cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95"
                   style={{ width: "27.84px", height: "8.65px" }}
@@ -386,10 +426,10 @@ export function TestimonialsSection() {
                     style={{
                       width: "27.84px",
                       height: "7.87px",
-                      backgroundColor: isActive ? "#4285F4" : "#F1F1F1",
+                      backgroundColor: isActive ? "#10367D" : "#E2EFF9",
                       boxShadow: isActive
                         ? "inset 0px 1.25843px 2.83146px rgba(0, 0, 0, 0.25)"
-                        : "inset 0px 1.25843px 2.98876px rgba(0, 0, 0, 0.25)",
+                        : "inset 0px 1.25843px 2.98876px rgba(0, 0, 0, 0.15)",
                       borderRadius: "4.7191px",
                     }}
                   />
@@ -412,13 +452,13 @@ export function TestimonialsSection() {
               type="button"
               onClick={handlePrev}
               aria-label="Previous testimonial"
-              className="relative transition-all duration-200 cursor-pointer active:scale-95 hover:shadow-[0_0_18px_rgba(26,115,232,0.45)] hover:border-[#1A73E8]"
+              className="relative transition-colors duration-200 cursor-pointer active:scale-95 hover:border-[#10367D]"
               style={{
                 boxSizing: "border-box",
                 width: "44px",
                 height: "44.16px",
-                backgroundColor: "#FFFFFF",
-                border: "0.64px solid #1A73E8",
+                backgroundColor: "#F5FAFF",
+                border: "0.64px solid #10367D",
                 borderRadius: "5px",
               }}
             >
@@ -430,13 +470,13 @@ export function TestimonialsSection() {
               type="button"
               onClick={handleNext}
               aria-label="Next testimonial"
-              className="relative transition-all duration-200 cursor-pointer active:scale-95 hover:shadow-[0_0_18px_rgba(26,115,232,0.45)] hover:border-[#1A73E8]"
+              className="relative transition-colors duration-200 cursor-pointer active:scale-95 hover:border-[#10367D]"
               style={{
                 boxSizing: "border-box",
                 width: "44px",
                 height: "44.16px",
-                backgroundColor: "#FFFFFF",
-                border: "0.64px solid #1A73E8",
+                backgroundColor: "#F5FAFF",
+                border: "0.64px solid #10367D",
                 borderRadius: "5px",
               }}
             >
