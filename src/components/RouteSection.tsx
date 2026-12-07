@@ -10,14 +10,14 @@ interface StepItem {
   borderColor: string;
 }
 
-// Light blue matching the CTA button (#007FFF)
-const CTA_LIGHT_BLUE = "#007FFF";
+// Primary navy brand color (#10367D)
+const CTA_LIGHT_BLUE = "#10367D";
 
 const stepsData: [StepItem, StepItem, StepItem, StepItem] = [
   {
     num: "01",
     title: "Drop",
-    desc: "Upload raw files and brief notes directly into your private shared Drive folder.",
+    desc: "Upload raw files and a brief via your dedicated client portal.",
     rotation: 6.5,
     hoverRotation: 2,
     glowColor: "rgba(0, 127, 255, 0.25)",
@@ -26,7 +26,7 @@ const stepsData: [StepItem, StepItem, StepItem, StepItem] = [
   {
     num: "02",
     title: "Hunt",
-    desc: "Your dedicated editor reviews the assets, plans retention hooks, and confirms delivery.",
+    desc: "An editor reviews the scope and confirms the delivery timeline.",
     rotation: -12.5,
     hoverRotation: -6,
     glowColor: "rgba(0, 127, 255, 0.25)",
@@ -35,7 +35,7 @@ const stepsData: [StepItem, StepItem, StepItem, StepItem] = [
   {
     num: "03",
     title: "Craft",
-    desc: "We edit pacing, mix audio, color grade, and design custom thumbnails in 24–72 hours.",
+    desc: "Delivery takes 24 to 72 hours depending on style.",
     rotation: 12,
     hoverRotation: 6,
     glowColor: "rgba(0, 127, 255, 0.25)",
@@ -44,7 +44,7 @@ const stepsData: [StepItem, StepItem, StepItem, StepItem] = [
   {
     num: "04",
     title: "Surface",
-    desc: "Review preview links, request quick revisions, and download ready-to-publish 4K exports.",
+    desc: "Receive ready-to-publish files, request revisions with ease.",
     rotation: -2.2,
     hoverRotation: 0,
     glowColor: "rgba(0, 127, 255, 0.25)",
@@ -268,27 +268,28 @@ function RouteCard({
         <FigmaPinClean idPrefix={`pin_${index}`} tilt={index % 2 === 0 ? 5 : -5} />
       </div>
 
-      {/* Outer Dark Card Frame */}
+      {/* Outer Card Frame */}
       <div
         className="relative w-full max-w-[390px] sm:w-[385px] rounded-[36px] p-4 pt-9 pb-5 transition-all duration-500 ease-out"
         style={{
-          background: isHovered ? "#0e1c38" : "#0a152c",
-          border: `1.5px solid ${item.borderColor}`,
+          background: isHovered ? "#ffffff" : "#F4F9FD",
+          border: `1.5px solid ${isHovered ? "#10367D" : "#D0E3F5"}`,
           boxShadow: isHovered
-            ? "0 16px 36px -8px rgba(0, 0, 0, 0.6)"
-            : "0 10px 25px -6px rgba(0, 0, 0, 0.45)",
+            ? "0 16px 36px -8px rgba(16, 54, 125, 0.14)"
+            : "0 10px 25px -6px rgba(16, 54, 125, 0.06)",
           transform: isHovered ? "translateY(-6px)" : "translateY(0)",
         }}
       >
         {/* Inner Solid Pad */}
         <div
-          className="relative min-h-[225px] rounded-[28px] p-6 sm:p-7 flex flex-col justify-between overflow-hidden"
+          className="relative min-h-[225px] rounded-[28px] p-6 sm:p-7 flex flex-col justify-between overflow-hidden shadow-sm backdrop-blur-md"
           style={{
-            background: "#070e1c",
-            border: "1px solid rgba(56, 189, 248, 0.2)",
+            background: "rgba(245, 250, 255, 0.94)",
+            border: "1.5px solid #A5CEF0",
+            boxShadow: "0 12px 32px rgba(16, 54, 125, 0.1)",
           }}
         >
-          {/* Top Row: Handwritten Number in CTA light blue (#007FFF) */}
+          {/* Top Row: Handwritten Number in Navy (#10367D) */}
           <div className="relative z-10 flex items-start justify-between">
             <span
               className="text-[44px] sm:text-[50px] font-bold leading-none tracking-wide"
@@ -305,10 +306,10 @@ function RouteCard({
 
           {/* Title & Description */}
           <div className="relative z-10 mt-2">
-            <h3 className="font-display text-[32px] sm:text-[36px] font-bold tracking-tight text-white leading-tight drop-shadow-sm">
+            <h3 className="font-display text-[32px] sm:text-[36px] font-bold tracking-tight text-[#081D42] leading-tight drop-shadow-xs">
               {item.title}
             </h3>
-            <p className="mt-3 text-[15px] sm:text-[16px] font-medium leading-[1.5] text-slate-300/90">
+            <p className="mt-3 text-[15px] sm:text-[16px] font-medium leading-[1.5] text-[#244B7A]">
               {item.desc}
             </p>
           </div>
@@ -329,12 +330,12 @@ export function TheRoute() {
     <section id="route" className="relative mx-auto max-w-7xl px-6 py-24 md:py-36 overflow-hidden">
       {/* Section Header */}
       <div className="mb-16 md:mb-20">
-        <p className="mb-3 text-xs uppercase tracking-widest text-primary font-semibold">Our 4-Step Process</p>
         <h2 className="font-display text-5xl font-bold md:text-7xl">
-          The <span className="text-stroke-gilroy">route</span> to publish.
+          The <span className="text-stroke-gilroy font-gilroy">route</span>.
         </h2>
         <p className="mt-4 max-w-xl text-base text-muted-foreground">
-          From raw clips to published videos in four predictable steps. Transparent timelines, fast turnarounds, zero friction.
+          People need to know how working with you feels before they see a price. Frictionless from
+          raw clips to final export.
         </p>
       </div>
 
@@ -364,7 +365,7 @@ export function TheRoute() {
           {/* Dotted Line 1: Card 01 (Drop right edge) -> Card 02 (Hunt left edge) */}
           <path
             d="M 405 185 C 475 200, 540 280, 615 390"
-            stroke="#38BDF8"
+            stroke="#7BB8D4"
             strokeWidth="3"
             strokeDasharray="4 8"
             strokeLinecap="round"
@@ -375,7 +376,7 @@ export function TheRoute() {
           {/* Dotted Line 2: Card 02 (Hunt bottom edge) -> Card 03 (Craft top-right edge) */}
           <path
             d="M 650 600 C 580 670, 480 660, 418 640"
-            stroke="#38BDF8"
+            stroke="#7BB8D4"
             strokeWidth="3"
             strokeDasharray="4 8"
             strokeLinecap="round"
@@ -386,7 +387,7 @@ export function TheRoute() {
           {/* Dotted Line 3: Card 03 (Craft right edge) -> Card 04 (Surface left edge) with playful loop-the-loop */}
           <path
             d="M 418 780 C 465 780, 505 760, 515 720 C 522 685, 495 670, 480 695 C 465 720, 485 790, 535 840 C 570 880, 595 950, 615 1000"
-            stroke="#38BDF8"
+            stroke="#7BB8D4"
             strokeWidth="3"
             strokeDasharray="4 8"
             strokeLinecap="round"

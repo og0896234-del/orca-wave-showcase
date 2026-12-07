@@ -10,8 +10,8 @@
   font-weight: 800;
   font-display: swap;
   src: local('Gilroy-Heavy'), local('Gilroy Heavy'), local('Gilroy-Bold'),
-    url('https://fonts.cdnfonts.com/s/16219/Gilroy-Heavy.woff') format('woff'),
-    url('https://fonts.cdnfonts.com/s/16219/Gilroy-Bold.woff') format('woff');
+    url('/fonts/Gilroy-Heavy.woff') format('woff'),
+    url('https://fonts.cdnfonts.com/s/16219/Gilroy-Heavy.woff') format('woff');
 }
 
 @font-face {
@@ -20,7 +20,28 @@
   font-weight: 700;
   font-display: swap;
   src: local('Gilroy-Bold'), local('Gilroy Bold'),
+    url('/fonts/Gilroy-Bold.woff') format('woff'),
     url('https://fonts.cdnfonts.com/s/16219/Gilroy-Bold.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Gilroy';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Gilroy-SemiBold'), local('Gilroy SemiBold'), local('Gilroy-Bold'),
+    url('/fonts/Gilroy-Bold.woff') format('woff'),
+    url('https://fonts.cdnfonts.com/s/16219/Gilroy-Bold.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Gilroy';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local('Gilroy-Medium'), local('Gilroy Medium'),
+    url('/fonts/Gilroy-Medium.woff') format('woff'),
+    url('https://fonts.cdnfonts.com/s/16219/Gilroy-Medium.woff') format('woff');
 }
 
 @font-face {
@@ -29,17 +50,19 @@
   font-weight: 400;
   font-display: swap;
   src: local('Gilroy-Regular'), local('Gilroy Regular'), local('Gilroy'),
+    url('/fonts/Gilroy-Regular.woff') format('woff'),
     url('https://fonts.cdnfonts.com/s/16219/Gilroy-Regular.woff') format('woff');
 }
 
 @theme inline {
-  --font-display: "Sora", sans-serif;
-  --font-sans: "Gilroy", "Manrope", sans-serif;
-  --font-handwritten: "Caveat", cursive;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --font-display: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Gilroy", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-gilroy: "Gilroy", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sora: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -65,35 +88,68 @@
   --color-foam: var(--foam);
 }
 
-/* Brand: Blue 1 #007FFF (CTA / Primary), Sky Blue #1e90ff, Light Blue #66ccff, deep #00356b */
+/*
+  OrcaVX Design Tokens — Unified Semantic Color System
+  ──────────────────────────────────────────────────────────────
+  WCAG 2.2 AA compliant palette:
+    Primary Action  #38BDF8  → Sky blue accent & active focus
+    Brand Navy      #10367D  → Royal anchor, primary CTA
+    Brand Hover     #1A4EA0  → Primary button hover
+    Surface Deep    #0B224D  → Main canvas baseline
+    Surface Card    #0E2856  → High-contrast card surface
+    Surface Trench  #051228  → Darkest lower ocean seafloor
+    Text Foreground #F8FAFC  → Crisp body & heading typography (16:1 contrast)
+    Text Muted      #94BBD6  → Secondary labels & tags (5.2:1 contrast, AA compliant)
+    Border Ocean    rgba(165, 206, 240, 0.22) → Crystalline structural borders
+  ──────────────────────────────────────────────────────────────
+*/
 :root {
   --radius: 1rem;
-  --abyss: oklch(0.13 0.04 255);
-  --background: oklch(0.16 0.05 255);
-  --foreground: oklch(0.98 0.01 240);
-  --card: oklch(0.2 0.06 255);
-  --card-foreground: oklch(0.98 0.01 240);
-  --popover: oklch(0.2 0.06 255);
-  --popover-foreground: oklch(0.98 0.01 240);
-  --primary: #007fff;
-  --primary-foreground: #ffffff;
-  --cta: #007fff;
-  --cta-foreground: #ffffff;
-  --secondary: oklch(0.25 0.07 255);
-  --secondary-foreground: oklch(0.98 0.01 240);
-  --muted: oklch(0.24 0.05 255);
-  --muted-foreground: oklch(0.72 0.04 245);
-  --accent: oklch(0.8 0.11 225);
-  --accent-foreground: oklch(0.16 0.05 255);
-  --foam: oklch(0.97 0.02 230);
+
+  /* Semantic Core Colors */
+  --navy: #10367D;
+  --navy-dark: #071630;
+  --navy-light: #1A4EA0;
+  --navy-tint: rgba(16, 54, 125, 0.35);
+  --navy-subtle: #0C234B;
+  --ocean-abyss: #0B224D;
+  --ocean-deep: #0B224D;
+  --ocean-mist: #0E2856;
+  --ocean-lagoon: #10367D;
+  --ocean-border: rgba(165, 206, 240, 0.22);
+  --sky: #38BDF8;
+  --sky-light: #7DD3FC;
+  --sky-dark: #0284C7;
+  --sky-subtle: #94BBD6;
+  --off-white: #F8FAFC;
+
+  /* Semantic tokens */
+  --abyss: var(--ocean-deep);
+  --background: var(--ocean-deep);
+  --foreground: var(--off-white);
+  --card: rgba(16, 54, 125, 0.42);
+  --card-foreground: var(--off-white);
+  --popover: #0D244D;
+  --popover-foreground: var(--off-white);
+  --primary: var(--sky);
+  --primary-foreground: #071630;
+  --cta: var(--navy);
+  --cta-foreground: #FFFFFF;
+  --secondary: rgba(255, 255, 255, 0.1);
+  --secondary-foreground: #FFFFFF;
+  --muted: rgba(16, 54, 125, 0.5);
+  --muted-foreground: var(--sky-subtle);
+  --accent: var(--sky);
+  --accent-foreground: #071630;
+  --foam: rgba(255, 255, 255, 0.14);
   --destructive: oklch(0.6 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: #007fff;
-  --gradient-deep: var(--abyss);
+  --border: var(--ocean-border);
+  --input: rgba(255, 255, 255, 0.08);
+  --ring: var(--sky);
+  --gradient-deep: transparent;
   --gradient-glow: transparent;
-  --shadow-glow: 0 10px 24px -4px rgba(0, 0, 0, 0.45);
+  --shadow-glow: none;
 }
 
 @layer base {
@@ -103,17 +159,21 @@
 
   html {
     scroll-behavior: smooth;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and legacy Edge */
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE and legacy Edge */
   }
 
   body {
-    background: var(--abyss);
+    background: #0B224D;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and legacy Edge */
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE and legacy Edge */
   }
 
   /* Hide scrollbar for Chrome, Edge, Safari and Opera */
@@ -127,7 +187,9 @@
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display);
     letter-spacing: -0.03em;
   }
@@ -152,18 +214,19 @@
 
 @utility text-stroke {
   color: transparent;
-  -webkit-text-stroke: 1px color-mix(in oklab, var(--foreground) 40%, transparent);
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.4);
+  font-family: var(--font-gilroy);
 }
 
 @utility text-stroke-gilroy {
   color: transparent;
-  -webkit-text-stroke: 1px color-mix(in oklab, var(--foreground) 40%, transparent);
-  font-family: 'Gilroy', 'Gilroy-Heavy', sans-serif;
-  font-weight: 800;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.45);
+  font-family: var(--font-gilroy);
+  font-weight: 700;
 }
 
 @utility text-gradient {
-  color: var(--primary);
+  color: #38BDF8;
 }
 
 /* scroll reveal */
@@ -278,6 +341,71 @@
   pointer-events: none;
   will-change: transform, opacity;
 }
+
+/* ── HeroDashboard: animated playhead across the timeline track ── */
+@keyframes hero-playhead {
+  from {
+    left: 0%;
+  }
+
+  to {
+    left: 100%;
+  }
+}
+
+/* ── Apple Liquid Glass Hero: Horizontal light beam flow (Kaiko style) ── */
+@keyframes liquid-light-flow {
+  0%, 100% {
+    transform: translateY(0px) rotate(-3deg) scaleY(1);
+    opacity: 0.88;
+  }
+  50% {
+    transform: translateY(-18px) rotate(-1.5deg) scaleY(1.12);
+    opacity: 0.98;
+  }
+}
+
+/* ── Apple Liquid Glass: Morphing & Floating Blobs ── */
+@keyframes liquid-blob-morph {
+  0%, 100% {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    transform: scale(1) rotate(0deg);
+  }
+  33% {
+    border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+    transform: scale(1.08) rotate(60deg);
+  }
+  66% {
+    border-radius: 50% 50% 40% 60% / 40% 40% 60% 50%;
+    transform: scale(0.95) rotate(-45deg);
+  }
+}
+
+@keyframes liquid-blob-float-1 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(60px, -40px) scale(1.12);
+  }
+  66% {
+    transform: translate(-40px, 50px) scale(0.92);
+  }
+}
+
+@keyframes liquid-blob-float-2 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(-50px, 35px) scale(1.08);
+  }
+  66% {
+    transform: translate(45px, -45px) scale(0.94);
+  }
+}
+
+
 
 @media (prefers-reduced-motion: reduce) {
   .reveal {

@@ -17,48 +17,49 @@ import { useScroll, useTransform, useSpring, useMotionValueEvent } from "framer-
 const sixWays = [
   {
     num: "01",
-    title: "Interview & Podcasts",
-    desc: "Retention-optimized multi-cam cuts with crystal-clear audio, dynamic zooms, and seamless speaker switching.",
+    title: "Interview",
+    desc: "Tight cuts, color‑matched talking heads that hold attention from frame one.",
     meta: "Long‑form",
   },
   {
     num: "02",
-    title: "Talking Head & Presenter",
-    desc: "Punchy b-roll overlays, kinetic sound effects, and custom motion graphics that keep viewers glued.",
+    title: "Presenter",
+    desc: "Clean b‑roll, smooth transitions and graphics that elevate delivery.",
     meta: "Long‑form",
   },
   {
     num: "03",
-    title: "Screencasts & Demos",
-    desc: "Product walkthroughs and tutorials with crisp cursor zooms, animated UI callouts, and studio-grade voice enhancement.",
-    meta: "SaaS & Tech",
+    title: "Screencast",
+    desc: "Tutorial‑ready screen recordings with call‑outs and clean audio.",
+    meta: "Long‑form",
   },
   {
     num: "04",
-    title: "Brand Showcase",
-    desc: "Cinematic commercial films and client case studies cut to build prestige and accelerate inbound conversion.",
+    title: "Showcase",
+    desc: "Product or portfolio films cut for maximum visual impact.",
     meta: "Brand",
   },
   {
     num: "05",
-    title: "Shorts, Reels & TikTok",
-    desc: "Algorithm-tested vertical edits (9:16) with scroll-stopping 3-second hooks and dynamic synced subtitles.",
+    title: "Shorts",
+    desc: "Vertical‑first edits optimised for the first three seconds.",
     meta: "Short‑form",
   },
   {
     num: "06",
-    title: "High-CTR Thumbnails",
-    desc: "A/B-tested thumbnail graphics engineered with psychological contrast and curiosity loops to lift your organic CTR.",
+    title: "Thumbnails",
+    desc: "Click‑tested designs that lift CTR across every niche.",
     meta: "Thumbnails",
   },
 ];
 
 /* ──────────────────────  DESIGN TOKENS / CONSTANTS  ─────────────────────── */
-const BG = "#0A1324";
-const BLUE = "#007FFF";
-const GREY = "#8FA3BB";
-const ARC_CLR = "rgba(90,140,210,0.38)"; // crisp arc line
-const ARC_GLOW = "rgba(0,127,255,0.18)"; // subtle halo
+const BG = "transparent";                   /* Seamless flow with natural ocean background */
+const BLUE = "#38BDF8";                     /* Electric sunlit cyan / sky accent */
+const WHITE = "#EBEBEB";                    /* Crisp off-white heading */
+const GREY = "#A5CEE0";                     /* Soft sky-cyan text (high contrast) */
+const ARC_CLR = "rgba(56,189,248,0.35)";    /* Crisp luminous arc line */
+const ARC_GLOW = "rgba(56,189,248,0.2)";    /* Electric cyan halo */
 const ANGLE_STEP = 24; // degrees between stations
 const N = sixWays.length; // 6 stations
 const ARC_HALF = 80; // ±80° visible semicircle
@@ -102,22 +103,49 @@ export default function SixWaysSection() {
     offset: ["start start", "end end"],
   });
 
-  // Map progress → raw index:
-  //   0   → 0.12 : hold on station 01 (entry buffer)
-  // 0.12 → 0.88 : smooth travel 01 → 06
-  // 0.88 → 1.0  : hold on station 06 (exit buffer)
-  const rawIdx = useTransform(scrollYProgress, [0, 0.12, 0.88, 1], [0, 0, N - 1, N - 1]);
+  // Map progress → raw index with wide flat dwell plateaus for each station
+  // so scrolling naturally rests dead-center on 01..06 with crisp transitions.
+  const rawIdx = useTransform(
+    scrollYProgress,
+    [0, 0.14, 0.21, 0.30, 0.37, 0.46, 0.53, 0.62, 0.69, 0.78, 0.85, 1],
+    [0, 0,    1,    1,    2,    2,    3,    3,    4,    4,    5,    5],
+  );
 
   const springIdx = useSpring(rawIdx, {
-    stiffness: 100,
-    damping: 26,
-    mass: 0.45,
+    stiffness: 180,
+    damping: 28,
+    mass: 0.4,
   });
 
   // Keep the live index in component state for easy use in rendering
   useMotionValueEvent(springIdx, "change", (v) =>
     setLiveIdx(clamp(typeof v === "number" ? v : Number(v), 0, N - 1)),
   );
+
+  // Center progress positions for each station's plateau
+  const STATION_CENTERS = [0.07, 0.255, 0.415, 0.575, 0.735, 0.925];
+
+  // If the user stops scrolling mid-transition, gently settle onto the nearest station center
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const onScroll = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        const p = scrollYProgress.get();
+        if (p <= 0.01 || p >= 0.99) return;
+        const currentRaw = rawIdx.get();
+        const nearest = Math.round(currentRaw);
+        if (Math.abs(currentRaw - nearest) > 0.02) {
+          jumpTo(nearest);
+        }
+      }, 160);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (timer) clearTimeout(timer);
+    };
+  }, [scrollYProgress, rawIdx]);
 
   // -------------------------------------------------------------------------
   //  Geometry (responsive)
@@ -154,7 +182,7 @@ export default function SixWaysSection() {
   const textWidth = mobile ? vw - 48 : Math.min(480, vw - textLeft - 48);
 
   // Height of a single “drum‑slot” – controls how fast the text rises/falls
-  const SLOT = mobile ? 160 : 200;
+  const SLOT = mobile ? 180 : 230;
 
   // -------------------------------------------------------------------------
   //  Helper: jump to a specific station (used by numbers, dots & pills)
@@ -164,7 +192,7 @@ export default function SixWaysSection() {
     const rect = containerRef.current.getBoundingClientRect();
     const absoluteTop = rect.top + window.scrollY;
     const range = containerRef.current.offsetHeight - window.innerHeight;
-    const t = 0.12 + (idx / (N - 1)) * 0.76; // progress where station i starts
+    const t = STATION_CENTERS[clamp(idx, 0, N - 1)] ?? 0;
     window.scrollTo({ top: absoluteTop + t * range, behavior: "smooth" });
   };
 
@@ -213,16 +241,16 @@ export default function SixWaysSection() {
         >
           <h2
             style={{
-              fontFamily: "'Space Grotesk', sans-serif",
+              fontFamily: "var(--font-display)",
               fontWeight: 800,
-              color: "#fff",
+              color: WHITE,
               margin: 0,
               fontSize: "clamp(26px, 3.4vw, 46px)",
               lineHeight: 1.1,
               letterSpacing: "-0.025em",
             }}
           >
-            Six ways we <span style={{ color: "rgba(255,255,255,0.22)" }}>hunt.</span>
+            Six ways we <span style={{ color: BLUE, opacity: 0.9 }}>hunt.</span>
           </h2>
         </div>
 
@@ -239,15 +267,6 @@ export default function SixWaysSection() {
             zIndex: 10,
           }}
         >
-          {/* Subtle glow halo */}
-          <path
-            key={`glow-${CX}-${CY}-${R}`}
-            d={arcD}
-            fill="none"
-            stroke={ARC_GLOW}
-            strokeWidth={7}
-            strokeLinecap="round"
-          />
           {/* Crisp visible arc */}
           <path
             key={`crisp-${CX}-${CY}-${R}`}
@@ -287,9 +306,8 @@ export default function SixWaysSection() {
                   cx={dotX}
                   cy={dotY}
                   r={isCur ? 5.5 : 3.5}
-                  fill={isCur ? BLUE : "rgba(255,255,255,0.88)"}
+                  fill={isCur ? BLUE : "rgba(165,206,224,0.45)"}
                   style={{
-                    filter: isCur ? `drop-shadow(0 0 9px ${BLUE})` : "none",
                     cursor: "pointer",
                     pointerEvents: "auto",
                     transition: "fill 0.2s ease, r 0.2s ease",
@@ -320,7 +338,7 @@ export default function SixWaysSection() {
           const rotation = angleDeg * rotBlend;
 
           const opacity = clamp(1 - Math.abs(diff) * 0.28, 0.04, 1);
-          const color = isCur ? BLUE : "rgba(255,255,255,0.6)";
+          const color = isCur ? BLUE : "rgba(16,54,125,0.45)";
           const fontSize = mobile ? (isCur ? 40 : 18) : isCur ? 72 : 24;
 
           return (
@@ -335,7 +353,7 @@ export default function SixWaysSection() {
                 transformOrigin: "center center",
                 opacity,
                 color,
-                fontFamily: "'Space Grotesk', sans-serif",
+                fontFamily: "var(--font-sans)",
                 fontWeight: 800,
                 fontSize: `${fontSize}px`,
                 letterSpacing: "-0.03em",
@@ -382,7 +400,8 @@ export default function SixWaysSection() {
           }}
         >
           {sixWays.map((item, i) => {
-            const diff = i - liveIdx; // negative = past apex, positive = upcoming
+            const rawDiff = i - liveIdx; // negative = past apex, positive = upcoming
+            const diff = Math.abs(rawDiff) < 0.04 ? 0 : rawDiff;
 
             // Vertical offset for the “drum” effect
             const yPx = diff * SLOT;
@@ -391,10 +410,11 @@ export default function SixWaysSection() {
             const rotX = clamp(-diff * 34, -55, 55);
 
             // Fade out quickly once a panel moves away from centre
-            const opacity = clamp(1 - Math.abs(diff) * 1.65, 0, 1);
+            const opacity = diff === 0 ? 1 : clamp(1 - Math.abs(diff) * 1.65, 0, 1);
             if (opacity <= 0) return null; // skip for performance
 
-            const blur = clamp(Math.abs(diff) * 6, 0, 8);
+            // Keep active/near-center text 100% sharp (no blur)
+            const blur = Math.abs(diff) < 0.25 ? 0 : clamp((Math.abs(diff) - 0.25) * 6, 0, 6);
 
             return (
               <div
@@ -421,7 +441,7 @@ export default function SixWaysSection() {
                   <span
                     style={{
                       display: "block",
-                      fontFamily: "'Space Grotesk', sans-serif",
+                      fontFamily: "var(--font-sans)",
                       fontSize: 11,
                       fontWeight: 700,
                       letterSpacing: "0.22em",
@@ -437,9 +457,9 @@ export default function SixWaysSection() {
                 {/* Title */}
                 <h3
                   style={{
-                    fontFamily: "'Space Grotesk', sans-serif",
+                    fontFamily: "var(--font-display)",
                     fontWeight: 800,
-                    color: "#fff",
+                    color: WHITE,
                     margin: 0,
                     fontSize: mobile ? "28px" : "clamp(30px, 3.2vw, 46px)",
                     lineHeight: 1.08,
@@ -453,7 +473,7 @@ export default function SixWaysSection() {
                 {/* Description */}
                 <p
                   style={{
-                    fontFamily: "'Inter', sans-serif",
+                    fontFamily: "var(--font-sans)",
                     fontSize: mobile ? 14 : 15,
                     color: GREY,
                     lineHeight: 1.65,
@@ -494,7 +514,6 @@ export default function SixWaysSection() {
                   borderRadius: 3,
                   width: active ? 26 : 6,
                   background: active ? BLUE : "rgba(255,255,255,0.2)",
-                  boxShadow: active ? `0 0 10px ${BLUE}` : "none",
                   transition: "all 0.3s ease",
                   border: "none",
                   padding: 0,

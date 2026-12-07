@@ -42,14 +42,12 @@ export function OrcaCursor() {
         transition={{ duration: 0.35, ease: "easeOut" }}
       >
         <div className="relative flex items-center justify-center">
-          {/* soft glow halo */}
-          <div className="absolute h-24 w-24 rounded-full bg-primary/10 blur-2xl" />
           {/* trailing rings */}
           <div className="absolute h-10 w-10 rounded-full border border-primary/30" />
           {/* the fin */}
           <svg
             viewBox="0 0 64 64"
-            className="h-5 w-5 text-primary drop-shadow-[0_0_8px_var(--primary)]"
+            className="h-5 w-5 text-primary"
             fill="currentColor"
             aria-hidden
           >

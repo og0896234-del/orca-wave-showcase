@@ -1,8 +1,8 @@
 import { useRef, useEffect, useState } from "react";
 import { useScroll, useSpring } from "framer-motion";
-import s1 from "@/assets/work/img_p7_4.png";
-import s2 from "@/assets/work/img_p7_5.png";
-import s3 from "@/assets/work/img_p7_6.png";
+import s1 from "@/assets/work/img_p7_4.webp";
+import s2 from "@/assets/work/img_p7_5.webp";
+import s3 from "@/assets/work/img_p7_6.webp";
 
 // 20 vertical reels (2 full turns of 10 items) for perfectly seamless periodic winding
 const SHORTS_IMAGES = [
@@ -96,7 +96,7 @@ export function GalleryHelix() {
       <div className="sticky top-16 md:top-20 w-full flex flex-col gap-6">
         <div>
           <h2 className="font-display text-5xl font-bold md:text-7xl">
-            Hall II — <span className="text-stroke-gilroy">Shorts</span>
+            Hall II — <span className="text-stroke-gilroy font-gilroy">Shorts</span>
           </h2>
         </div>
 
